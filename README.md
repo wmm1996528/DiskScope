@@ -36,3 +36,26 @@ open src-tauri/target/release/bundle/macos/DiskScope.app
 ```
 
 Rust 扫描逻辑在 `src-tauri/src/scan.rs`，任务管理和系统操作在 `src-tauri/src/main.rs`。界面入口为 `src/App.vue`。本地构建没有经过 Apple 公证。
+
+## Apple Silicon 自动构建与发布
+
+[GitHub Actions](https://github.com/wmm1996528/DiskScope/actions/workflows/macos-arm64.yml) 在原生 arm64 的 macOS 运行器上构建。工作流只生成 Apple Silicon 版本，支持 macOS 13 及以上系统。
+
+- 推送到 `main` 或在 Actions 中选择 **Run workflow** 会构建并测试应用。打开成功的运行记录，在 **Artifacts** 下载 `DiskScope-macOS-arm64`，保留期为 14 天。
+- 推送格式为 `v主版本.次版本.修订号` 的标签时，构建脚本会将标签中的版本号写入应用。测试通过后，工作流在 [Releases](https://github.com/wmm1996528/DiskScope/releases) 发布 ZIP 和 SHA-256 校验文件。
+- 构建使用 ad hoc 签名，未经 Apple 公证。macOS 可能阻止首次打开。下载后可在文件所在目录执行 `shasum -a 256 -c DiskScope-macOS-arm64.zip.sha256` 校验 ZIP。
+
+维护者发布版本时，在准备发布的提交上执行以下命令。示例使用未发布过的版本号 `v0.1.0`，后续发布请递增版本。
+
+```sh
+git tag -a v0.1.0 -m "DiskScope v0.1.0"
+git push origin v0.1.0
+```
+
+本地可以运行相同的打包脚本。默认版本来自 `src-tauri/tauri.conf.json`，也可用 `npm run build:macos -- v0.1.0` 在本地验证特定版本。产物位于 `artifacts/`。
+
+```sh
+rustup target add aarch64-apple-darwin
+npm ci
+npm run build:macos
+```
