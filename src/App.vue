@@ -19,6 +19,7 @@ import {
   HardDrive,
   History,
   Info,
+  MemoryStick,
   Moon,
   MoreHorizontal,
   Pause,
@@ -34,6 +35,7 @@ import {
 } from '@lucide/vue'
 import FolderArt from './FolderArt.vue'
 import UsageRing from './UsageRing.vue'
+import MemoryView from './MemoryView.vue'
 import MapView from './MapView.vue'
 import {
   size,
@@ -51,6 +53,7 @@ const nav = [
   { id: 'tree', label: '空间分析', icon: MapIcon },
   { id: 'large', label: '大文件', icon: Files },
   { id: 'cache', label: '开发缓存', icon: Box },
+  { id: 'memory', label: '内存分析', icon: MemoryStick },
 ] as const
 const mode = ref<Mode>('home')
 const dark = ref(
@@ -130,7 +133,7 @@ let serial = 0,
 async function load(intent: 'replace' | 'append' | 'patch' = 'replace') {
   const more = intent === 'append'
   clearTimeout(searchTimer)
-  if (!summary.value || mode.value === 'home') return
+  if (!summary.value || mode.value === 'home' || mode.value === 'memory') return
   const token = ++serial
   const offset = more ? page.value?.rows.length || 0 : 0
   pending.value = true
@@ -186,12 +189,12 @@ function navTo(next: Mode, id = 0) {
   page.value = undefined
   overlay.value = ''
   pending.value = false
-  if (next !== 'home') load()
-  else refresh()
+  if (next === 'home') refresh()
+  else if (next !== 'memory') load()
 }
 async function scan(
   path: string,
-  target: Mode = mode.value === 'home' ? 'tree' : mode.value,
+  target: Mode = mode.value === 'home' || mode.value === 'memory' ? 'tree' : mode.value,
   restore?: string,
 ) {
   if (!path || task.value) return
@@ -357,7 +360,7 @@ onMounted(() => {
       e.preventDefault()
       pick()
     }
-    if (e.metaKey && e.key === 'f') {
+    if (mode.value !== 'memory' && e.metaKey && e.key === 'f') {
       e.preventDefault()
       searchInput.value?.focus()
     }
@@ -401,7 +404,7 @@ onMounted(() => {
       </div>
     </aside>
     <main :inert="!!(task || overlay || error || moving)">
-      <header data-tauri-drag-region>
+      <header v-if="mode !== 'memory'" data-tauri-drag-region>
         <h1 data-tauri-drag-region>{{ header }}</h1>
         <div class="spacer" data-tauri-drag-region></div>
         <button
@@ -414,7 +417,8 @@ onMounted(() => {
         <button v-else @click="refresh(true)" title="刷新磁盘容量"><RefreshCw /></button>
         <button class="primary" @click="pick" title="选择文件夹 ⌘ O"><FolderOpen />选择文件夹</button>
       </header>
-      <div v-if="mode === 'home' || !summary" class="overview">
+      <MemoryView v-if="mode === 'memory'" @hint="hint" />
+      <div v-else-if="mode === 'home' || !summary" class="overview">
         <section v-if="volume && mode === 'home'" class="hero card">
           <UsageRing :used="1 - volume.free / volume.total" />
           <div class="volume">

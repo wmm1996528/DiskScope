@@ -1,4 +1,4 @@
-export type Mode = 'home' | 'tree' | 'large' | 'cache'
+export type Mode = 'home' | 'tree' | 'large' | 'cache' | 'memory'
 export interface Volume {
   home: string
   data: string

@@ -1,6 +1,6 @@
 [package]
 name = "disk-scope"
-version = "0.1.0"
+version = "0.1.1"
 edition = "2024"
 description = "Local disk usage explorer for macOS"
 [build-dependencies]
@@ -12,6 +12,8 @@ rayon = "1.11"
 serde = { version = "1", features = ["derive"] }
 trash = "5"
 fs2 = "0.4"
+libproc = "0.15.0"
+nix = { version = "0.32", features = ["user", "signal"] }
 
 [profile.release]
 strip = true

@@ -2,7 +2,7 @@
   "name": "disk-scope",
   "private": true,
   "type": "module",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "scripts": {
     "dev": "vite --port 1420 --strictPort",
     "build": "vue-tsc --noEmit && vite build",

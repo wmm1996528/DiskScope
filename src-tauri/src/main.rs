@@ -1,3 +1,4 @@
+mod memory;
 mod scan;
 
 use scan::{Action, Control, Page, Progress, Tree, lock};
@@ -204,7 +205,9 @@ fn main() -> tauri::Result<()> {
             progress,
             page,
             reveal,
-            to_trash
+            to_trash,
+            memory::memory_snapshot,
+            memory::force_quit
         ])
         .run(tauri::generate_context!())
 }
